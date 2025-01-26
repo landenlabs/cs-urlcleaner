@@ -1,0 +1,48 @@
+
+Some random Icon notes and web-links.
+
+
+-------------
+
+http://www.howtogeek.com/howto/windows-vista/disable-shortcut-icon-arrow-overlay-in-windows-vista/
+
+-------------
+
+Setting	the Shell Icons	value. This tweak removes the shortcut arrow.
+1. Click Start,	Run and	type Regedit.exe
+2. Navigate to the following key:
+	HKEY_LOCAL_MACHINE \ SOFTWARE \	Microsoft \ Windows \ CurrentVersion \ Explorer	\ Shell	Icons
+3. Backup the key by exporting it to a file
+4. In the right-pane, create a new String value	named 29
+5. Double-click	29 and set its Value data as:
+	C:\Windows\System32\shell32.dll,50
+	(shell32.dll,50	is a empty icon)
+6. Close Registry Editor.
+
+To apply the changes instantly,	follow this
+1. Right-click Desktop,	choose Properties
+2. Click the Appearance	Tab.
+3. Click Advanced button
+4. Choose Icon from the	drop-down list
+5. Set it's size to 31 and press OK, OK.
+
+The changes will be applied now. Repeat	the above steps	and then set the Icon size back	to 32 (defaults). The above steps are required to force	Windows	to redraw the icons. Even Tweak	UI does	this.
+
+
+
+-----------
+
+
+[HKEY_CURRENT_USER\Control Panel\desktop\WindowMetrics]	
+"Shell Icon BPP"="32" <-- should be "16"
+"Shell Icon Size"="32" 
+
+So, just change	
+"Shell Icon BPP"="32" in to 
+"Shell Icon BPP"="16" 
+and restart your pc. 
+
+
+
+
+

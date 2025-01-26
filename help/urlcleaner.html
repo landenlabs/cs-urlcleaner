@@ -1,0 +1,642 @@
+<html>
+
+<head>
+<style>
+BODY {
+    color: #ffffff;
+   	background-image: url("background.jpg");
+}
+
+:link { color: #ff8040; }
+:visited { color: #ffc050; }
+.bg { background-color: #505050;}
+.cm1 { background-color: #606050;}
+.cm2 { background-color: #506050;}
+.cm3 { background-color: #505050;}
+.fgr { color: #ff0000; background-color: #808080; }
+.fgg { color: #00ff00; }
+.fgb { color: #0000ff; }
+.fglb { color: #8080ff; }
+.fglg { color: #80ff80; }
+.fglr { color: #ff8080; }
+.bglr { background-color: #ff8080; color: black;}
+.bglg { background-color: #80ff80; color: black;}
+.LIw { color:yellow; }
+LI { color:White; }
+H2 { color:Orange; }
+H3 { color:Orange; }
+.or { color:Orange; }
+blockquote { margin:10px; border-style:inset; border-width:thin; padding:10px; solid #c0c0c0; }
+
+</style>
+
+<title>Dennis Lang Source code and performance metrics</title>
+</head>
+
+<BODY>
+<a name=top>
+
+<table>
+<tr>
+  <td><img alt="comet" src="ld-globeNoShadow200-comet.gif">
+  
+
+  <td> 
+    <span style="font-size:x-large; font-weight:bold;";> Welcome to Dennis Lang's</span> <br>
+    <span style="font-size:large; color:#ff0000;"> Source Code and Performance Metrics </span><br>
+    <p>
+    landenlabs.app<b>@</b>gmail.com <br>Linkedin: http://www.linkedin.com/pub/1/119/293 <p>
+    Updated: 23-Dec-2011
+    <p>
+    <a href="https://landenlabs.com/index.html" color=blue > [ To Main Page ] </a>
+
+    <!-- Use of this code assumes agreement with the Google Custom Search Terms of Service. -->
+    <!-- The terms of service are available at /coop/docs/cse/tos.html -->
+    <form name="cse" id="searchbox" action="http://www.google.com/cse">
+      <input type="hidden" name="cref" value="" />
+      <input type="hidden" name="ie" value="utf-8" />
+      <input type="hidden" name="hl" value="" />
+      <input type="hidden" name="sitesearch" value="landenlabs.com/" />
+      <input name="q" type="text" size="40" />
+      <input type="submit" name="sa" value="Search" />
+    </form>
+    <script type="text/javascript" src="http://www.google.com/cse/tools/onthefly?form=searchbox&lang="></script>
+
+
+</table>
+
+<p>
+
+
+<p>
+<hr>
+<p>
+<a name=UrlCleaner>
+<h2>C# - UrlCleaner v1.4</h2>
+
+<table frame="box">
+  <tr>
+   <td><img alt="UrlCleaner" src="urlcleaner100.png" /></td>
+   <td> 
+     <ul class="download">
+     <font size="5">Download:</font><br>
+     <b>UrlCleaner</b> C# source code and executables<br> (xp32/64 net3.5 vs2008/vs2010):
+     <li><a href="urlcleaner.exe">Download v1.4 executable- 1.0 MB</a> </li>
+     <li><a href="urlcleaner-v1.4-src.zip">Download v1.4 source - 3.5 MB</a> </li>
+     <br> See related program <a href="https://landenlabs.com/cs_vstudiocleaner/vstudiocleaner.html">
+  Visual Studio Cleaner</a>.
+   </td>
+  </tr>
+</table>
+
+<p><br><p>
+  UrlCleaner is a (<span class="fglb">URL</span>) Uniform Resource Locator shortcut <span class="fglb">Cleaner</span>.  
+<p><br><p>
+  <center><img src=main-screen.png> </center>
+<p><br><p>
+  A URL shortcut is a file created when you drag a webpage URL to your desktop.
+  Since I frequently switch browsers, I have avoided the complexity of using each browser's 'bookmark' or 'favorites' management system.
+  Instead, I just drag the webpage address bar from my browser to the desktop and it creates a URL shortcut file. 
+  Later, I can click on URL shortcut and it reopens the page using the current default browser. 
+  If I switch my default browser, the URL shortcuts all switch to using the new default browser.
+  You can organize your URL shortcuts, just like regular files by creating folders and drag and dropping them to move them around.
+<p><br><p>
+  <center>
+  Example showing how to create a URL shortcut with Chrome browser
+  <br> <img src="browser-drag.png" alt="browser-drag" border="1"></center>
+<p><br><p>
+
+<a name=Features>
+<h2>Program Features include:</h2>
+  
+  <blockquote class="bg">
+    <h3>Main Features:</h3>
+    <li> Scan disk for *.url files using directories provided by user.
+    <li> Extact URL resource from .url file.
+    <li> Verify if one or more URLs can load a webpage or designated resource.
+    <li> Summaries resources available from web-pages loaded by url.
+    <li> Easy sorting and selection of URL shortcuts, so they can be deleted or copied to another location via drag&drop.
+    <li> Display icon used on the desktop and icon associated with webpage.
+    <li> Allow web page icon to be saved to disk or used to reset the shortcut's desktop icon.
+
+    <h3>Other Feaures:</h3>
+    <ol>
+    <li> <a href="#saveicon"> Icon class to save 32bit icons. </a>
+    <li> <a href="#extracticon"> Icon class to extract icons from resources. </a>
+    <li> <a href="#iniclass"> Ini class to read and write data from/to URL shortcut files, provided by:  Prashant Khandelwal </a>
+    <li> <a href="#recycle"> Delete files to <b>Recyle Bin</b> provided by: Microsoft </a>
+    <li> <a href="#multicolumnsort"> Multi-column Listview sorting. </a>
+    <li> <a href="#playsound"> Play sound '.wav' file on verification success and failure. </a>
+    <li> <a href="#finddlg"> Find dialog to allow searching of ListView display. </a>
+    </ol>
+
+
+  </blockquote>
+<a href=#top> Top </a> <p>
+
+<a name=Workflow>
+<h2>Using UrlCleaner</h2>
+
+UrlCleaner has a fairly simple User Interface.  You work from left-to-right, top-down like reading a book. 
+Follow the steps marked in the image below.
+<ol>
+<li> Specify one or more directory Paths to search. Multiple directories are separated by a semicolon.  
+    Press <span class="fglb">Path</span> button to browse directories or enter the directories directly into the path text box.
+<li> Press <span class="fglb">Scan</span> to locate your URL files.  As files are found they are added to the main list.
+    <br>If you wish to restrict the search, press the gear <img src="gear.png"> button to define your valid URL patterns.
+<li> Once you have a list of URL shortcut files, you can either press <span class="fglb">Verify All</span> or select one or more rows and press <span class="fglb">Verify Selected</span>.
+     You can also double click on a row.  
+     <p>Verification can be slow depending on your network speed and the website speed the URL points to.  
+     Verification is accomplished by:
+     <ol>
+       <li> Validating the URL is well-formed
+       <li> Validating the URL host name (dns lookup)
+       <li> Loading the URL using C# builtin web-browser
+     </ol>
+     The <span class="fglb">Status</span> column shows <b class="fglg">Done</b> if successful loading one or more resources, else the reason for the failure. 
+     Success is marked by drawing the row's background color in <span class="bglg">light green</span> and failure in <span class="bglr">light red</span>.
+     Good and Bad URL rows are counted and appear in the Information bar.
+     <p>
+
+<li> Once the verification completes or you press <span class="fglb">Abort</span> button, you can sort the list to group by path, URL or status.
+     Any failed verifications will automatically set the checkbox.  
+     You can select and drag the rows to File Explorer to move the URLs to a new folder.
+     Click on a row to update the Information bar to see large copies of the icons and to update the status line at the bottom with the URL and Status information.
+<li> If you press the <span class="fglb">Delete</span> button, all <b>Checked</b> rows will be deleted, causing their associated URL shortcut to be sent to the recycle bin.
+     If you think you made a mistake, go to your Recycle Bin and restore the URL shortcut files.
+<li> In addition to deleting broken URL shortcuts, you can save valid URL web-icons to disk as either an icon or png image.  
+     Click on the row in the list to select the URL shortcut you wish to update.
+     If you press the <span class="fglb">Set To Icon</span> button, the web image will be saved to your local disk and the URL shortcut updated to use that image as its presentation image.
+     Similarly, you press <span class="fglb">Set To Web</span> button to set the URL shortcut to directly reference the URL's web image as its presentation image. 
+     <span class="fglb">Set To Image</span> is more reliable because the image is saved locally on your computer. 
+     <span class="fglb">Set To Web</span> requires periodic access to the web by Windows File Explorer (explorer.exe) to fetch the image from the network resource.
+     In both cases, Windows has a private cache of icons and it can be tricky to get it to rebuild the cache after you reset the icon using either of the two buttons.
+     See notes below on Windows <span class="fglr">Iconcache.db</span>.
+</ol>
+
+<p><br><p>
+<img src="steps.png" alt="steps">
+<p>
+<p><br><p>
+If you press the gear <img src="gear.png"> button, the Options dialog will appear.  Here you define text patterns in the URL string.
+There is a column for URLs to Include and Excludee. I recommend you exclude URLs which point directly to a data file. If you don't exclude
+these links, everytime you Verify the URL, it will download another copy of the resource.
+<img src="options-dialog.png" alt="steps">
+<p><br><p>
+<a href=#top> Top </a>
+<p><br><p>
+
+<a name=Build>
+<h2>Building (Compiling) UrlCleaner code in Visual Studio</h2>
+I provide both Visual Studio 2008 and 2010 Solutions and Project files.
+One problem I never solved is Visual Studio will frequently add UrlCleaner namespace to the OAKListView class constructor in the designer file.
+When this occurs, you get the compiler error:
+    <blockquote><pre>
+    The type name 'OAKListView' does not exist in the type 'UrlCleaner.UrlCleaner'
+    </pre></blockquote>
+The solution is just to delete the namespace UrlCleaner from the OAKListView constructor.
+    <blockquote><pre>
+    Before:
+      this.urlListView = new <b>UrlCleaner.</b>OAKListView();
+
+    After:
+      this.urlListView = new OAKListView();
+    </pre></blockquote>
+<p><br><p>
+Example of Visual Studio Compiler Error. Resolve by deleting "UrlCleaner." in front of OAKListView. Visual Studio will randomly replace this namespace so it is a constant battle to fix it.
+<img src="build-error.png">
+<p>                                         
+<a href=#top> Top </a>
+<p><br><p>
+
+<a name=Build>
+<h2>Extra Features</h2>
+
+<a name="saveicon">
+<h3> 1. Saving a 32bit Icon</h3>
+After looking for ways to convert a Bitmap image to a 32bit Icon, I discovered that it was fairly simple. 
+A 32bit Icon is just an Icon with the the ICONDIR and ICONENTRY structure followed by either a BMP or PNG image.
+The details are in the <a href="http://en.wikipedia.org/wiki/ICO_(file_format)"> Icon Format Wiki </a>.
+I got lucky and I found an C# icon class which already had the logic. 
+I placed it in IconUtil.cs and modified its save method to take a bitmap as one of its arguments.
+<blockquote>
+    <pre>
+    static public void SaveBitmapAsIcon(Bitmap bitmap, Stream outputStream)
+    {
+        BinaryWriter writer = new BinaryWriter(outputStream);
+        SaveBitmapAsIcon(bitmap, writer);
+        writer.Flush();
+    }
+    </pre>
+</blockquote>
+
+<a name="extracticon">
+<h3> 2. Extract Icon Associated with Webpage </h3>
+Most web sites associate an icon with their pages.  This is called the Favicon.
+Details of how to specify a FAVorite Icon can be found on the <a href="http://en.wikipedia.org/wiki/Favicon"> Favicon Wiki</a>.
+<p>
+In general the FAVicon is tied to a LINK and has the reference name "shortcut icon" or "icon".
+Given a webpage document, here is my method to extract the FAVorite Icon.
+
+<blockquote>
+<pre>
+/// &lt;summary&gt;
+/// Extract "Shortcut Icon" from web document.
+/// &lt;/summary&gt;
+/// &lt;param name="image"&gt;Return Icon image&lt;/param&gt;
+/// &lt;param name="uriPath"&gt;Return Icon URI&lt;/param&gt;
+/// &lt;returns&gt;&lt;/returns&gt;
+private bool RetrieveUrlImage(out Image image, out string uriPath)
+{
+    uriPath = string.Empty;
+
+    try
+    {
+        HtmlDocument doc = webBrowser.Document;
+        HtmlElementCollection collect = doc.GetElementsByTagName("link");
+
+        foreach (HtmlElement element in collect)
+        {
+            string linkRelStr = element.GetAttribute("rel");
+
+            if (string.Compare(linkRelStr, "SHORTCUT ICON", true) == 0 ||
+                string.Compare(linkRelStr, "ICON", true) == 0)
+            {
+                string iconPath = element.GetAttribute("href");
+                uriPath = iconPath;
+
+                if (Uri.IsWellFormedUriString(uriPath, UriKind.Relative))
+                    uriPath = "http://" + UriCombine(webBrowser.Url.Host, iconPath);
+
+                WebRequest requestImg = WebRequest.Create(uriPath);
+                image = Image.FromStream(requestImg.GetResponse().GetResponseStream());
+                return true;
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        statusTx.Text = ex.Message + " " + uriPath;
+    }
+
+    image = null;
+    return false;
+}
+</pre>
+</blockquote>
+
+<p>
+<a name="iniclass">
+<h3> 3. Read and Write INI files </h3>
+
+Thanks to the Web and Prashant Khandelwal, I found a class which reads and writes Window's INI files.
+As it turns out a .url file uses the .ini file structure.
+The details of the INI file format can be found at the <a href="http://en.wikipedia.org/wiki/INI_file">  INI_file wiki</a>.
+<p>
+Here samples of two of my .url files.  
+The key parts is the URL tag defines the resource and the IconFile and IconIndex define the icon to drawn on the desktop.
+
+<pre>
+<blockquote>
+[{000214A0-0000-0000-C000-000000000046}]
+Prop3=19,0
+[InternetShortcut]
+URL=steam://rungameid/34330
+IDList=
+IconFile=C:\Program Files (x86)\Steam\steam\games\71a76cd2fbcd1457887fe57727aa10e5e1ce2ea4.ico
+IconIndex=0
+</blockquote>
+<blockquote>
+[InternetShortcut]
+URL=http://technet.microsoft.com/en-us/library/cc723564.aspx
+</blockquote>
+</pre>
+<p>
+
+<a name="recycle">
+<h3> 4. Delete files to <b>Recyle Bin</b></h3>
+If you delete a url using UrlCleaner's <span class="fglb">Delete</span> button, the files are sent to the Windows Recycle Bin. 
+Giving the user a chance to undo the deletion.
+I found the RecycleFile class code on this 
+<a href="/// http://social.msdn.microsoft.com/Forums/hu-HU/netfxbcl/thread/ce1e8a4a-dd6b-4add-84d1-95faa3d13404"> Microsoft WebSite</a>.
+The class calls the Shell32.dll SHFileOperation function.
+
+<blockquote>
+<pre>
+/// &lt;summary&gt;
+/// Delete file or directory by placing it in recycle bin so it can undone.
+/// 
+/// A deleted code example can be found:
+/// http://social.msdn.microsoft.com/Forums/hu-HU/netfxbcl/thread/ce1e8a4a-dd6b-4add-84d1-95faa3d13404
+/// &lt;/summary&gt;
+class RecycleFile
+{
+    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto, Pack=1)] 
+        public struct SHFILEOPSTRUCT 
+    { 
+            public IntPtr hwnd; 
+            [MarshalAs(UnmanagedType.U4)] public int wFunc; 
+            public string pFrom; 
+            public string pTo; 
+            public short fFlags; 
+            [MarshalAs(UnmanagedType.Bool)] public bool fAnyOperationsAborted; 
+            public IntPtr hNameMappings; 
+            public string lpszProgressTitle; 
+
+    } 
+
+    [DllImport("shell32.dll", CharSet=CharSet.Auto)] 
+    static extern int SHFileOperation(ref SHFILEOPSTRUCT FileOp); 
+    const int FO_DELETE = 3; 
+    const int FOF_ALLOWUNDO = 0x40; 
+    const int FOF_NOCONFIRMATION = 0x10;    //Don't prompt the user.; 
+
+    /// &lt;summary&gt;
+    ///     Delete file or directoy by moving it to the recycle bin.
+    ///     return true if successful.
+    /// &lt;/summary&gt;
+    static public void DeleteFile(string path)
+    {
+        SHFILEOPSTRUCT shf = new SHFILEOPSTRUCT(); 
+        shf.wFunc = FO_DELETE; 
+        shf.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION;
+        shf.pFrom = path + '\0' + '\0';
+
+        int zeroOk = SHFileOperation(ref shf); 
+
+        if (zeroOk != 0)
+            throw new FileNotFoundException("Delete failed", path);
+
+    }
+}
+</pre>
+</blockquote>
+
+<p>
+<a name="multicolumnsort">
+<h3> 5. Multi-column Listview sorting </h3>
+<p>
+I love to use the ListView container, but it does not have a built-in column sorter. 
+Sorting is handle by setting ListView's sorter to your own sort method.  My ListView column sort method is in the ListViewColumnSorter.cs file.
+<p>
+To use the sort you:
+<p>&nbsp;&nbsp;1. Make sure ListView HeaderStyle is Clickable, which is the default.
+<br>&nbsp;&nbsp;2. Create and assign an ImageList to the SmallImageList resource of the ListView.
+<br>&nbsp;&nbsp;3. Add Arrow images to ImageList
+<table>
+<tr><td><img src="listview-prop.png"> <td><img src="small-image-list.png">
+</table>
+<br>&nbsp;&nbsp;4. Assign instance of sorter to your ListView.
+<blockquote><pre>
+  urlListView.ListViewItemSorter = new ListViewColumnSorter(ListViewColumnSorter.SortDataType.eAuto);
+</pre></blockquote>
+<br>&nbsp;&nbsp;5. Add a Column Click method.
+<p>
+This implementation of ColumnSort will allow two columns to define the sort order. 
+As you click a column it becomes the primary sort column and any previous sort column becomes the secondary sort if the first column has a duplicate.
+<p>
+<blockquote><pre>
+/// &lt;summary&gt;
+/// Column header click fires sort.
+/// Supports two tier sorting.
+/// &lt;/summary&gt;
+private void ColumnSort_Click(object sender, ColumnClickEventArgs e)
+{
+    bool isControl = System.Windows.Forms.Control.ModifierKeys == Keys.Control;
+
+    ListView listView = sender as ListView;
+    ListViewColumnSorter sorter = listView.ListViewItemSorter as ListViewColumnSorter;
+    if (sorter == null)
+        return;
+
+    // Determine if clicked column is already the column that is being sorted.
+    if (e.Column == sorter.SortColumn1)
+    {
+        // Reverse the current sort direction for this column.
+        if (sorter.Order1 == SortOrder.Ascending)
+            sorter.Order1 = SortOrder.Descending;
+        else
+            sorter.Order1 = SortOrder.Ascending;
+    }
+    else
+    {
+        // Set the column number that is to be sorted; default to ascending.
+        sorter.SortColumn2 = sorter.SortColumn1;
+        sorter.Order2 = sorter.Order1;
+        sorter.SortColumn1 = e.Column;
+        sorter.Order1 = SortOrder.Ascending;
+    }
+
+    // Clear old arrows and set new arrow
+    foreach (ColumnHeader colHdr in listView.Columns)
+        colHdr.ImageIndex = 4;
+
+    if (sorter.SortColumn1 != sorter.SortColumn2)
+        listView.Columns[sorter.SortColumn2].ImageIndex = (sorter.Order2 == SortOrder.Ascending) ? 2 : 3;
+
+    listView.Columns[sorter.SortColumn1].ImageIndex = (sorter.Order1 == SortOrder.Ascending) ? 0 : 1;
+
+    sorter.SortCheckedState = (isControl && sorter.SortColumn1 == 0);
+
+    sorter.SortType =
+        (listView.Columns[sorter.SortColumn1].TextAlign == HorizontalAlignment.Right) ?
+        ListViewColumnSorter.SortDataType.eNumeric :
+        ListViewColumnSorter.SortDataType.eAlpha;
+
+    // Perform the sort with these new sort options.
+    if (listView != null)
+        listView.Sort();
+}
+
+</pre></blockquote>
+      
+
+<p>
+<a name="playsound">
+<h3> 6. Play sound '.wav' file on verification success and failure</h3>
+I always like to add sound to my programs. I feel it gives useful feedback, but if it is too much the sound can be muted.
+C# makes it easy to play sounds, just add some WAV files to your sound resource and feed them to a SoundPlayer object.
+Resources bad and good are associated with WAV files in the Resource Properties.
+<img src="wav-resource.png">
+<p>
+<blockquote><pre>
+/// &lt;summary&gt;
+/// Play a sound.  Ignore play if recently played.
+/// &lt;/summary&gt;
+/// &lt;param name="sounds"&gt;&lt;/param&gt;
+private void PlaySound(Sounds sounds)
+{
+    if (!this.m_mute)
+    {
+        this.m_sndPlayer.Stream = Properties.Resources.bad;
+        switch (sounds)
+        {
+            case Sounds.eAbort:
+            case Sounds.eFail:
+                this.m_sndPlayer.Stream = Properties.Resources.bad;
+                break;
+            case Sounds.eGood:
+                this.m_sndPlayer.Stream = Properties.Resources.good;
+                break;
+        }
+
+        if ((DateTime.Now - m_lastPlay).Duration().TotalSeconds &gt; 2)
+        {
+            this.m_sndPlayer.Play();
+            m_lastPlay = DateTime.Now;
+        }
+    }
+}        
+</pre></blockquote>
+<p><br><p>
+<a name="finddlg">
+<h3> 7. Find dialog to allow searching of ListView display </h3>
+<p>
+If you have a lot of URL Shortcuts, it is handy if you can search the list and find a specific object.
+I created a basic Find Dialog which should pop-up if you type Control-F thou it seems to be a little lazy to open sometimes.
+<p>
+<img src="find-dialog.png">
+<p>
+Here is the logic which opens the Find Dialog:
+<p>
+<blockquote><pre>
+private void UrlCleaner_KeyUp(object sender, KeyEventArgs e)
+{
+    switch (e.KeyCode)
+    {
+        case Keys.F:    // Launch Find dialog in response to control-f.
+            if (e.Control)
+                findMenu_Click(sender, EventArgs.Empty);
+            break;
+        case Keys.F3:
+            Find(urlListView, findInfo, new FindDialog.FindEventArgs() { action = FindDialog.FindEventArgs.Action.Next });
+            break;
+    }
+}
+</pre></blockquote>
+<p>
+Here are all of the Find methods which manage the search logic:
+<blockquote><pre>
+private void findMenu_Click(object sender, EventArgs e)
+{
+    findDialog.GetArgs.action = FindDialog.FindEventArgs.Action.First;
+    findDialog.Show();
+}
+
+private void findAgainMenu_Click(object sender, EventArgs e)
+{
+    findDialog.GetArgs.action = FindDialog.FindEventArgs.Action.First;
+    if (findDialog.GetArgs.toFind.Length == 0)
+        findDialog.Show();
+    else
+        findDialog_findEventHandler(null, findDialog.GetArgs);
+}
+
+void findDialog_findEventHandler(object sender, FindDialog.FindEventArgs e)
+{
+    Find(this.urlListView, findInfo, e);
+}
+
+void Find(ListView listView, FindInfo findInfo, FindDialog.FindEventArgs e)
+{
+    if (e.action == FindDialog.FindEventArgs.Action.First)
+    {
+        listView.SelectedIndices.Clear();
+        findInfo.index = -1;
+    }
+    else if (e.action == FindDialog.FindEventArgs.Action.All)
+    {
+        listView.SelectedIndices.Clear();
+        findInfo.index = -1;
+        while ((findInfo.index = FindMatch(this.urlListView, e, findInfo.index)) != -1)
+        {
+            listView.EnsureVisible(findInfo.index);
+            listView.SelectedIndices.Add(findInfo.index);
+        }
+
+        if (listView.SelectedIndices.Count != 0)
+            PlaySound(Sounds.eGood);
+        else
+            PlaySound(Sounds.eFail);
+
+        return;
+    }
+
+    // Search ListView.
+    findInfo.index = FindMatch(this.urlListView, e, findInfo.index);
+    if (findInfo.index == -1)
+    {
+        MessageBox.Show("No Match for:" + e.toFind);
+        PlaySound(Sounds.eFail);
+    }
+    else
+    {
+        PlaySound(Sounds.eGood);
+        listView.EnsureVisible(findInfo.index);
+        listView.SelectedIndices.Add(findInfo.index);
+    }
+}
+
+public static bool Contains(string source, string toCheck, bool isMatchCase, bool isRegularExpression)
+{
+    if (isRegularExpression)
+        return Regex.IsMatch(source, toCheck, isMatchCase ? RegexOptions.None : RegexOptions.IgnoreCase);
+    else
+        return source.IndexOf(toCheck, isMatchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase) >= 0;
+}
+
+
+/// Find a match, starting search just after previous match.
+/// &lt;/summary&gt;
+/// &lt;param name="listView"&gt;&lt;/param&gt;
+/// &lt;param name="e"&gt;&lt;/param&gt;
+/// &lt;param name="prevIndex"&gt;&lt;/param&gt;
+/// &lt;returns&gt;Matching row index or -1 on failure&lt;/returns&gt;
+int FindMatch(ListView listView, FindDialog.FindEventArgs e, int prevIndex)
+{
+    int index = prevIndex;
+    while (++index < listView.Items.Count)
+    {
+        ListViewItem lvItem = listView.Items[index];
+        for (int colIdx = 0; colIdx != lvItem.SubItems.Count; colIdx++)
+        {
+            if (lvItem.SubItems[colIdx] != null && 
+                Contains(lvItem.SubItems[colIdx].Text, e.toFind, e.isMatchCase, e.isRegularExpression))
+                return index;
+        }
+    }
+
+    return -1;
+}
+</pre></blockquote>
+<p>
+<a href="#top"> Top </a>
+<p><br><p>
+<hr>
+<p>
+<h2>History</h2>
+
+<li> v1.4 First version published to web.
+
+<p>
+<h2>WEB Links to referenced information</h2>
+<p>
+<li> <a href="https://landenlabs.com/"> My home webpage - https://landenlabs.com/ </a>
+<li> <a href="http://www.codeproject.com/KB/list/OAKListView.aspx"> Oak ListView class which allows images in column cell </a>
+<li> <a href="http://midnightprogrammer.net/post/ReadWrite-settings-to-INI-File-using-C.aspx"> Read/write INI file </a>
+<li> <a href="http://social.msdn.microsoft.com/Forums/hu-HU/netfxbcl/thread/ce1e8a4a-dd6b-4add-84d1-95faa3d13404">Delete to Recycle bin</a>
+
+
+<p>                                         
+<a href="#top"> Top </a>
+
+
+<p> 
+<div style="background-color:grey;">
+<img src="/~lang.dennis/site/exec/counter.cgi">
+</div>
+<p>
+
+</body>
+</html>
+        
