@@ -1,19 +1,8 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
-    <ProductVersion>8.0.30703</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{A438A88C-7C20-420F-A7B2-EF3F4A3A4602}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>UrlCleaner</RootNamespace>
-    <AssemblyName>UrlCleaner</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <TargetFrameworkProfile>
-    </TargetFrameworkProfile>
-    <FileAlignment>512</FileAlignment>
     <IsWebBootstrapper>true</IsWebBootstrapper>
     <PublishUrl>ftp://landenlabs.com/www/cs-urlcleaner/</PublishUrl>
     <Install>true</Install>
@@ -38,188 +27,32 @@
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
     <PublishWizardCompleted>true</PublishWizardCompleted>
     <BootstrapperEnabled>true</BootstrapperEnabled>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
-    <PlatformTarget>x86</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
-    <PlatformTarget>x86</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
     <ApplicationIcon>UrlCleaner.ico</ApplicationIcon>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ManifestCertificateThumbprint>EC0493E1C53D394EAF0339C7C94626A8D1867D85</ManifestCertificateThumbprint>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ManifestKeyFile>UrlCleaner_TemporaryKey.pfx</ManifestKeyFile>
-  </PropertyGroup>
-  <PropertyGroup>
+    <ManifestCertificateThumbprint>04EA5B796ECC5F52FC90285626C6F6710BA28DD1</ManifestCertificateThumbprint>
+    <ManifestKeyFile>UrlCleaner_key.pfx</ManifestKeyFile>
     <GenerateManifests>true</GenerateManifests>
-  </PropertyGroup>
-  <PropertyGroup>
     <SignManifests>true</SignManifests>
-  </PropertyGroup>
-  <PropertyGroup>
     <SignAssembly>true</SignAssembly>
-  </PropertyGroup>
-  <PropertyGroup>
-    <AssemblyOriginatorKeyFile>UrlCleaner_TemporaryKey.pfx</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>UrlCleaner_key.pfx</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Dialogs\AboutDlg.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dialogs\AboutDlg.Designer.cs">
-      <DependentUpon>AboutDlg.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Dialogs\FindDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dialogs\FindDialog.designer.cs">
-      <DependentUpon>FindDialog.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Dialogs\HelpDlg.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dialogs\HelpDlg.Designer.cs">
-      <DependentUpon>HelpDlg.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Dialogs\UrlDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dialogs\UrlDialog.designer.cs">
-      <DependentUpon>UrlDialog.cs</DependentUpon>
-    </Compile>
-    <Compile Include="GetIcons\ExtractIcon.cs" />
-    <Compile Include="FieldBox.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FieldBox.designer.cs">
-      <DependentUpon>FieldBox.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FilterUI.cs">
+    <Compile Update="FilterUI.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="FilterUI.Designer.cs">
-      <DependentUpon>FilterUI.cs</DependentUpon>
-    </Compile>
-    <Compile Include="GetIcons\IconUtil.cs" />
-    <Compile Include="ImageUtil\ImageUtil.cs" />
-    <Compile Include="IniFile.cs" />
-    <Compile Include="ListView\ListViewColumnSorter.cs" />
-    <Compile Include="ListView\OAKListView.cs">
+    <Compile Update="ListView\OAKListView.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Dialogs\OptionsDlg.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dialogs\OptionsDlg.Designer.cs">
-      <DependentUpon>OptionsDlg.cs</DependentUpon>
-    </Compile>
-    <Compile Include="GetIcons\RegisteredFileType.cs" />
-    <Compile Include="Browser\SharedDelegates.cs" />
-    <Compile Include="GetIcons\Shell32.cs" />
-    <Compile Include="Browser\StringConstants.cs" />
-    <Compile Include="RecycleFile.cs" />
-    <Compile Include="UrlCleaner.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="UrlCleaner.Designer.cs">
-      <DependentUpon>UrlCleaner.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Browser\WindowsInterop.cs" />
-    <EmbeddedResource Include="Dialogs\AboutDlg.resx">
-      <DependentUpon>AboutDlg.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dialogs\FindDialog.resx">
-      <DependentUpon>FindDialog.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dialogs\HelpDlg.resx">
-      <DependentUpon>HelpDlg.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dialogs\UrlDialog.resx">
-      <DependentUpon>UrlDialog.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FieldBox.resx">
-      <DependentUpon>FieldBox.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FilterUI.resx">
-      <DependentUpon>FilterUI.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ListView\OAKListView.resx">
-      <DependentUpon>OAKListView.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dialogs\OptionsDlg.resx">
-      <DependentUpon>OptionsDlg.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="UrlCleaner.resx">
-      <DependentUpon>UrlCleaner.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <None Include="app.config" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-    <None Include="UrlCleaner_TemporaryKey.pfx" />
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Sounds\bad.wav" />
     <EmbeddedResource Include="Sounds\good.wav" />
-    <None Include="Images\options.png" />
-    <None Include="Images\up2BW.png" />
-    <None Include="Images\upBW.png" />
-    <None Include="Images\down2BW.png" />
-    <None Include="Images\downBW.png" />
     <Content Include="Images\empty16.png" />
-    <None Include="Images\muteOn.png" />
-    <None Include="Images\muteOff.png" />
     <Content Include="UrlCleaner.ico" />
   </ItemGroup>
   <ItemGroup>
@@ -234,12 +67,4 @@
       <Install>true</Install>
     </BootstrapperPackage>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>

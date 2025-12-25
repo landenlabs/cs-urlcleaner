@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <PublishUrlHistory>ftp://landenlabs.com/www/cs-urlcleaner/|ftp://upload.comcast.net/cs-urlcleaner/|ftp://upload.comcast.net/cs-inlinehtmlimages/|http://home.comcast.net/~lang.dennis/cs-urlcleaner/|publish\</PublishUrlHistory>
+    <InstallUrlHistory>http://landenlabs.com/cs-urlcleaner/|http://home.comcast.net/~lang.dennis/cs-urlcleaner/</InstallUrlHistory>
+    <SupportUrlHistory>http://home.comcast.net/~lang.dennis/cs-urlcleaner/urlcleaner.html</SupportUrlHistory>
+    <UpdateUrlHistory />
+    <BootstrapperUrlHistory />
+    <ErrorReportUrlHistory>http://home.comcast.net/~lang.dennis/</ErrorReportUrlHistory>
+    <FallbackCulture>en-US</FallbackCulture>
+    <VerifyUploadedFiles>false</VerifyUploadedFiles>
+  </PropertyGroup>
+  <PropertyGroup>
+    <EnableSecurityDebugging>false</EnableSecurityDebugging>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Update="Dialogs\AboutDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Dialogs\FindDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Dialogs\HelpDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Dialogs\OptionsDlg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Dialogs\UrlDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FieldBox.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="UrlCleaner.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>
