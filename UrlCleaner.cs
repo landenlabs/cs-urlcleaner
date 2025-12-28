@@ -7,6 +7,7 @@ using System.Media;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 /// <summary>
@@ -875,7 +876,7 @@ namespace UrlCleaner {
 		#endregion
 
 		#region ---- URL Verification methods ----
-		private void verifyAllBtn_Click(object sender, EventArgs e) {
+		private async void verifyAllBtn_Click(object sender, EventArgs e) {
 			this.m_abort = false;
 			this.progressBar.Visible = true;
 			this.progressBar.Value = 0;
@@ -889,7 +890,7 @@ namespace UrlCleaner {
 				if (lvItem.SubItems.Count > colnStatus)
 					lvItem.SubItems[colnStatus].Text = string.Empty;
 
-				Verify(lvItem);
+				await Verify(lvItem);
 				progressBar.Value = (int)(lvItem.Index * 100 / urlListView.Items.Count);
 			}
 
@@ -978,13 +979,13 @@ namespace UrlCleaner {
 		///       Error if "blank" page loaded.
 		/// </summary>
 		/// <param name="lvItem"></param>
-		private void Verify(ListViewItem lvItem) {
+		private async Task<bool> Verify(ListViewItem lvItem) {
 			m_activeItem = lvItem;
 			string urlStr = lvItem.SubItems[colnUrl].Text;
 
 			if (this.m_abort) {
 				SetUriStatus(lvItem, AbortBrowserStatusStr);
-				return;
+				return false;
 			}
 
 			while (lvItem.SubItems.Count < colnDuration + 1)
@@ -1008,7 +1009,7 @@ namespace UrlCleaner {
 					IPAddress[] addressList = Dns.GetHostAddresses(host);
 					if (addressList == null) {
 						SetUriStatus(lvItem, "Unknown Host " + host);
-						return;
+						return false;
 					}
 #if false
 
@@ -1025,19 +1026,22 @@ namespace UrlCleaner {
 					m_stopWatch.Reset();
 					m_stopWatch.Start();
 
-					if (!LoadWebPage(uri)) {
+					if (! await LoadWebPageAsync(uri)) {
 						// ResetBrowser(); // Stop browser
 						this.webBrowser.Stop();
 						m_docDone = false;
 						m_ignorePageDone = false;
 						SetUriStatus(lvItem, "Timed Out");
 						m_badCnt++;
+					} else {
+						return true;	// Successful load
 					}
-
 				}
 			} catch (Exception ex) {
 				SetUriStatus(lvItem, ex.Message);
 			}
+
+			return false;
 		}
 
 		private void UpdateGood(int dir) {
@@ -1180,7 +1184,7 @@ namespace UrlCleaner {
 
 		private bool m_abort = false;
 
-		private bool LoadWebPage(Uri uri) {
+		private async Task<bool> LoadWebPageAsync(Uri uri) {
 			m_logList.Add("Load " + uri.ToString());
 
 			m_docDone = false;
@@ -1189,14 +1193,15 @@ namespace UrlCleaner {
 			overlay.Visible = false;
 			webBrowser.Url = uri;
 			DateTime startAt = DateTime.Now;
-			TimeSpan maxWait = TimeSpan.FromSeconds(30);
+			TimeSpan maxWait = TimeSpan.FromSeconds(30);    // TODO - use timeout user provides in UI
 
-			while (this.m_abort == false && m_docDone == false && (DateTime.Now - startAt) < maxWait) {
-				// TODO - run in background using urlget and not browser widget.
-				Application.DoEvents();
-				// System.Threading.Thread.Sleep(100);
+			// We use a loop with Task.Delay to yield control back to the UI thread
+			// without blocking or using the risky DoEvents()
+			while (!m_abort && !m_docDone && (DateTime.Now - startAt) < maxWait) {
+				// Yield execution for 100ms, allowing the UI to remain responsive
+				await Task.Delay(100);
 			}
-			// Application.DoEvents();
+			
 			return m_docDone;
 		}
 		#endregion
