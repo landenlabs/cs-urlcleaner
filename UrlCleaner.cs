@@ -1043,7 +1043,8 @@ namespace UrlCleaner {
 			foreach (ListViewItem lvItem in this.urlListView.SelectedItems) {
 				await Verify(lvItem);
 				cnt++;
-				progressBar.Value = (int)(cnt * 100 / urlListView.SelectedItems.Count);
+				if (urlListView.SelectedItems.Count > 0)
+					progressBar.Value = Math.Min(100, (int)(cnt * 100 / urlListView.SelectedItems.Count));
 			}
 
 			this.progressBar.Visible = false;
