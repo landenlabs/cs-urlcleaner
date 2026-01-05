@@ -319,7 +319,7 @@ namespace UrlCleaner {
                         */
 						iniFile.Write("InternetShortcut", "IconFile", urlWebImage);
 						iniFile.Write("InternetShortcut", "IconIndex", "0");
-						// iniFile.Write("InternetShortcut", "IDList", "");
+						iniFile.Write("InternetShortcut", "IDList", "");
 					}
 				} catch (Exception ex) {
 					this.statusTx.Text = ex.Message;

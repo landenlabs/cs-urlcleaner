@@ -17,4 +17,6 @@ bin/
 .vs/
 .obj
 .exe
+packages/
+
 
