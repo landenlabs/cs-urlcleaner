@@ -321,6 +321,7 @@ namespace UrlCleaner {
 						iniFile.Write("InternetShortcut", "IconIndex", "0");
 						iniFile.Write("InternetShortcut", "IDList", "");
 					}
+					statusTx.Text = "Set web url " + urlWebImage;
 				} catch (Exception ex) {
 					this.statusTx.Text = ex.Message;
 				}
