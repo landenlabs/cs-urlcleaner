@@ -41,7 +41,15 @@ namespace UrlCleaner {
 			if (ext.Length > 0) {
 				if (ext == ".ico" || ext == ".png") {
 					try {
-						Image image = Bitmap.FromFile(name);
+						Image image;
+						// Extra code to prevent handle leak and close file after making icon. 
+						using (Stream stream = File.OpenRead(name)) {
+							using (Image tempImage = Image.FromStream(stream)) {
+								// Create a brand new copy of the pixels in memory
+								image = new Bitmap(tempImage);
+							}
+							// Once we exit the 'using' blocks, the file handle is closed
+						}
 						return AddImage(image, smallIcons, largeIcons);
 					} catch { }
 				}

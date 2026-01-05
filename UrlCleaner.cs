@@ -1,14 +1,20 @@
-﻿using System;
+﻿using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using Svg;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
 using System.IO;
 using System.Media;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static UrlCleaner.IconUtil;
 
 /// <summary>
 /// URL cleaner 
@@ -125,6 +131,7 @@ namespace UrlCleaner {
 		int emptyImageIdx = 4;
 
 		ImageList m_largeImages = new ImageList();
+		Dictionary<int, string> m_largeImageTags = new Dictionary<int, string>();
 		int m_webIconImageIdx = -1;
 
 		OptionsDlg m_optionsDlg = null;
@@ -194,13 +201,15 @@ namespace UrlCleaner {
 			if (m_webIconImageIdx != -1) {
 				if (saveIconDlg.ShowDialog() == DialogResult.OK) {
 					try {
+						Image webIcon = m_largeImages.Images[m_webIconImageIdx];
 						if (saveIconDlg.FilterIndex == 1) {
-							Bitmap image32 = new Bitmap(m_largeImages.Images[m_webIconImageIdx], new Size(48, 48));
+							Bitmap image32 = new Bitmap(webIcon, new Size(48, 48));
 #if true
-							System.IO.FileStream saveToStream =
-									new System.IO.FileStream(saveIconDlg.FileName, System.IO.FileMode.OpenOrCreate);
-							// Save 32bit icon.
-							IconUtil.SaveBitmapAsIcon(image32, saveToStream);
+							using (System.IO.FileStream saveToStream =
+									new System.IO.FileStream(saveIconDlg.FileName, System.IO.FileMode.OpenOrCreate)) {
+								// Save 32bit icon.
+								IconUtil.SaveBitmapAsIcon(image32, saveToStream);
+							}
 #else
                             Bitmap image8 = ImageUtil.Create8BitImage(image32, true);
                             image8.Save(saveIconDlg.FileName, System.Drawing.Imaging.ImageFormat.Icon);
@@ -214,9 +223,13 @@ namespace UrlCleaner {
                             icon.Dispose();
 #endif
 						} else {
-							Bitmap image = new Bitmap(m_largeImages.Images[m_webIconImageIdx]);
+							Bitmap image = new Bitmap(webIcon);
 							image.Save(saveIconDlg.FileName);
+							image.Dispose();
 						}
+
+						m_largeImageTags[m_webIconImageIdx] = saveIconDlg.FileName;
+						setWebBtn.Enabled = true;
 					} catch (Exception ex) {
 						this.statusTx.Text = ex.Message;
 					}
@@ -287,9 +300,10 @@ namespace UrlCleaner {
 		/// <param name="sender"></param>
 		/// <param name="e"></param>
 		private void setWebBtn_Click(object sender, EventArgs e) {
-			if (m_activeItem != null) {
+			if (m_activeItem != null && m_largeImageTags.ContainsKey(m_webIconImageIdx)) {
 				try {
-					string urlWebImage = (string)m_activeItem.SubItems[colnUrl].Tag;
+					// string urlWebImage = (string)m_activeItem.SubItems[colnUrl].Tag;        
+					string urlWebImage = m_largeImageTags[m_webIconImageIdx];
 					string path = Path.Combine(m_activeItem.SubItems[colnDir].Text, m_activeItem.SubItems[colnName].Text);
 					IniFile iniFile = new IniFile(path);
 
@@ -304,7 +318,8 @@ namespace UrlCleaner {
                         IconIndex=1
                         */
 						iniFile.Write("InternetShortcut", "IconFile", urlWebImage);
-						iniFile.Write("InternetShortcut", "IconIndex", "1");
+						iniFile.Write("InternetShortcut", "IconIndex", "0");
+						// iniFile.Write("InternetShortcut", "IDList", "");
 					}
 				} catch (Exception ex) {
 					this.statusTx.Text = ex.Message;
@@ -426,7 +441,7 @@ namespace UrlCleaner {
 			return true;
 		}
 
-		private void scanBtn_Click(object sender, EventArgs e) {
+		private async void scanBtn_Click(object sender, EventArgs e) {
 			m_includeRegex.Clear();
 			foreach (FilterUI.CheckedValue ckValue in m_includeFilters) {
 				if (ckValue.enable)
@@ -456,7 +471,7 @@ namespace UrlCleaner {
 
 			foreach (string dir in dirs) {
 				if (Directory.Exists(dir))
-					Scan(new DirectoryInfo(dir));
+					await Scan(new DirectoryInfo(dir));
 			}
 
 			this.Text = Application.ProductName;
@@ -471,7 +486,7 @@ namespace UrlCleaner {
 			this.urlListView.ListViewItemSorter = new ListViewColumnSorter(ListViewColumnSorter.SortDataType.eAuto);
 		}
 
-		private void Scan(DirectoryInfo dirInfo) {
+		private async Task Scan(DirectoryInfo dirInfo) {
 			if (this.m_abort) {
 				statusTx.Text = "Scan Aborted";
 				return;
@@ -479,11 +494,11 @@ namespace UrlCleaner {
 
 			// Allow ui events to execute (this is dangerous and should be avoided).
 			// Better solution is to scan directory in a background thread.
-			Application.DoEvents();
+			// Application.DoEvents();
 
 			try {
 				foreach (DirectoryInfo subDirInfo in dirInfo.GetDirectories()) {
-					Scan(subDirInfo);
+					await Scan(subDirInfo);
 				}
 			} catch (Exception ex) {
 				this.statusTx.Text = ex.Message;
@@ -515,6 +530,9 @@ namespace UrlCleaner {
 								iconIdx = extractIcon.AddImage(iconImage, smallImages, m_largeImages);
 							else
 								iconIdx = extractIcon.GetIcon("foo.html", false, smallImages, m_largeImages);
+
+							m_largeImageTags[iconIdx] = iconPath; 
+
 						} else {
 							if (iconPath.Length == 0 || !File.Exists(iconPath))
 								iconPath = "foo.html";
@@ -535,13 +553,13 @@ namespace UrlCleaner {
 		#endregion
 
 		#region ---- URL Listview methods ----
-		private void urlListView_SelectedIndexChanged(object sender, EventArgs e) {
+		private async void urlListView_SelectedIndexChanged(object sender, EventArgs e) {
 			this.m_abort = false;
 			Point pt = urlListView.PointToClient(System.Windows.Forms.Control.MousePosition);
 			ListViewHitTestInfo hitInfo = urlListView.HitTest(pt);
 			if (hitInfo.Item != null) {
 				hitInfo.Item.Checked = !hitInfo.Item.Checked;   // undo checked box change on double click.
-				Verify(hitInfo.Item);
+				await Verify(hitInfo.Item);
 			}
 		}
 
@@ -644,6 +662,11 @@ namespace UrlCleaner {
 
 		private void urlListView_ItemMouseHover(object sender, ListViewItemMouseHoverEventArgs e) {
 			m_hoverItem = e.Item;
+			// ShowUrlDetail(m_hoverItem);
+		}
+
+		private void urlListView_ItemSelectionChanged(object sender, ListViewItemSelectionChangedEventArgs e) {
+			m_hoverItem = e.Item;
 			ShowUrlDetail(m_hoverItem);
 		}
 
@@ -682,22 +705,25 @@ namespace UrlCleaner {
 			return false;
 		}
 
-		private void SetUriDetails(ListViewItem lvItem, WebBrowser browser,
+		private async  void SetUriDetails(ListViewItem lvItem, DocContent docContent,
 			uint goodPageCnt, uint blankPageCnt, TimeSpan duration) {
+
+			PageContent pageContent = docContent.Content;
+
 			while (lvItem.SubItems.Count < colnDuration + 1)
 				lvItem.SubItems.Add("");
 
 			int imageCnt = 0;
 			if (goodPageCnt > 1)
 				try { imageCnt = (int)lvItem.SubItems[colnNumImage].Tag; } catch { }
-			imageCnt += (browser.Document != null && browser.Document.Images != null) ? browser.Document.Images.Count : 0;
+			imageCnt += (pageContent != null && pageContent.Images != null) ? pageContent.Images.Count : 0;
 			lvItem.SubItems[colnNumImage].Text = imageCnt.ToString("#,##0");
 			lvItem.SubItems[colnNumImage].Tag = imageCnt;
 
 			int linkCnt = 0;
 			if (goodPageCnt > 1)
 				try { linkCnt = (int)lvItem.SubItems[colnNumLink].Tag; } catch { }
-			linkCnt += (browser.Document != null && browser.Document.Links != null) ? browser.Document.Links.Count : 0;
+			linkCnt += (pageContent != null && pageContent.Links != null) ? pageContent.Links.Count : 0;
 			lvItem.SubItems[colnNumLink].Text = linkCnt.ToString("#,##0");
 			lvItem.SubItems[colnNumLink].Tag = linkCnt;
 
@@ -708,11 +734,12 @@ namespace UrlCleaner {
 			int imageIdx = GetImage(lvItem, colnOrgIcon);
 			orgIcon.BackgroundImage = (imageIdx != -1) ? m_largeImages.Images[imageIdx] : null;
 
-			Image urlImage;
-			string urlPath;
+			// Image urlImage;
+			// string urlPath;
 			m_webIconImageIdx = -1;
 
 			// ToDo - check and resolve relative Url
+			/*
 			if (!browser.IsBusy) {
 				if (RetrieveUrlImage(out urlImage, out urlPath)) {
 					imageIdx = extractIcon.AddImage(urlImage, smallImages, m_largeImages);
@@ -739,12 +766,104 @@ namespace UrlCleaner {
 					}
 				}
 			}
+			*/
+			if (pageContent != null && pageContent.Images != null && pageContent.Images.Count > 0) {
+				Image favIcon = null;
+				string favUrl = "";
+				ImageRef favIconRef = await GetPageIcon();
+				if (favIconRef != null) {
+					favIcon = favIconRef.image;
+					favUrl = favIconRef.url;
+				} else {
+					string imageUrl = pageContent.Images[0].Src;
+					if (RetrieveUrlImage(imageUrl, out favIcon)) {
+						// await webBrowser.CoreWebView2.TrySuspendAsync();	// Stop page execution. 
+						favUrl = imageUrl;
+					}
+				}
+
+				setWebBtn.Enabled = false;
+				if (favIcon != null) {
+					imageIdx = extractIcon.AddImage(favIcon, smallImages, m_largeImages);
+
+					while (lvItem.SubItems.Count < colnWebIcon + 1)
+						lvItem.SubItems.Add(string.Empty);
+					SetImage(lvItem, colnWebIcon, imageIdx);
+					lvItem.SubItems[colnUrl].Tag = favUrl;
+					webIcon.BackgroundImage = m_largeImages.Images[imageIdx];
+					m_webIconImageIdx = imageIdx;
+					setWebBtn.Enabled = m_largeImageTags.ContainsKey(imageIdx);
+					m_webIconImageIdx = imageIdx;
+				} else {
+					SetUriStatus(m_activeItem, "No FavIcon");
+				}
+				m_docDone = true;
+			}
 
 			if (m_webIconImageIdx == -1) {
 				webIcon.BackgroundImage = null;
 				SetImage(lvItem, colnWebIcon, emptyImageIdx);
 			}
+			// m_docDone = true;
 		}
+
+		private async Task<Image> GetPageIcon2() {
+			try {
+				// EnsureCoreWebView2Async should be called if you aren't sure it's ready
+				// await webBrowser.EnsureCoreWebView2Async();
+
+				using (Stream iconStream = await webBrowser.CoreWebView2.GetFaviconAsync(CoreWebView2FaviconImageFormat.Png)) {
+					if (iconStream != null && iconStream.Length > 0) {
+						// Create a temporary image from the stream
+						using (Image tempImage = Image.FromStream(iconStream)) {
+							// Create a deep copy (Clone) of the bitmap.
+							// This copy is fully in memory and doesn't need the stream anymore.
+							return new Bitmap(tempImage);
+						}
+					}
+				}
+			} catch (Exception ex) {
+				System.Diagnostics.Debug.WriteLine($"Could not retrieve icon: {ex.Message}");
+			}
+			return null;
+		}
+
+		public class ImageRef {
+			public string url { get; set; }
+			public Image image { get; set; }
+
+			public ImageRef(string url, Image image) {
+				this.url = url;
+				this.image = image;
+			}
+		}
+
+		private async Task<ImageRef> GetPageIcon() {
+			try {
+				// JavaScript to find the href of the shortcut icon or icon link tags
+				string script = @"(function() {
+					var link = document.querySelector('link[rel~=""icon""]') || 
+							   document.querySelector('link[rel~=""shortcut icon""]');
+					return link ? link.href : window.location.origin + '/favicon.ico';
+				})()";
+
+				string iconUrl = await webBrowser.CoreWebView2.ExecuteScriptAsync(script);
+
+				// ExecuteScriptAsync returns a JSON-encoded string, so we trim the quotes
+				iconUrl = iconUrl.Trim('"');
+
+				if (!string.IsNullOrEmpty(iconUrl) && iconUrl != "null") {
+					// Use your existing method to download the image
+					if (RetrieveUrlImage(iconUrl, out Image icon)) {
+						return new ImageRef(iconUrl, icon);
+					}
+				}
+			} catch (Exception ex) {
+				System.Diagnostics.Debug.WriteLine($"Legacy Icon Fetch Failed: {ex.Message}");
+			}
+			return null;
+		}
+
 		#endregion
 
 		#region ---- Image/Icon methods ----
@@ -767,7 +886,7 @@ namespace UrlCleaner {
 			oakLvItem.iImage = imageIdx;
 			lvItem.SubItems[colIdx].Tag = imageIdx;
 			OAKListView.SendMessage(lvItem.ListView.Handle, OAKListView.LVM_SETITEM, 0, ref oakLvItem);
-			Application.DoEvents();
+			// Application.DoEvents();
 		}
 
 		private int GetImage(ListViewItem lvItem, int colIdx) {
@@ -780,6 +899,7 @@ namespace UrlCleaner {
 			return -1;
 		}
 
+		
 		private bool RetrieveUrlImage(string imageUrl, out Image image) {
 			bool gotImage = false;
 			image = null;
@@ -794,8 +914,10 @@ namespace UrlCleaner {
 			try {
 				HttpWebRequest request = (HttpWebRequest)HttpWebRequest.Create(imageUrl);
 
-				request.Timeout = m_timeout.Milliseconds;
-				request.ReadWriteTimeout = m_timeout.Milliseconds;
+				// Add this line to mimic a standard Chrome browser
+				request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+				request.Timeout = (int)m_timeout.TotalMilliseconds;
+				request.ReadWriteTimeout = (int)m_timeout.TotalMilliseconds;
 				request.AllowAutoRedirect = false;
 				response = (HttpWebResponse)request.GetResponse();
 
@@ -813,20 +935,29 @@ namespace UrlCleaner {
 				}
 
 				System.Diagnostics.Debug.WriteLine("Page content type: " + contentType);
+				using (Stream resStream = response.GetResponseStream()) {
 
-				// if (contentType.Contains("image/"))
-				{
-					Stream resStream = response.GetResponseStream();
-					System.IO.Stream webDataStream = resStream;
+					if (contentType.Contains("svg")) {
+						// Load the SVG from the stream
+						var svgDocument = SvgDocument.Open<SvgDocument>(resStream);
 
-					try {
-						image = System.Drawing.Image.FromStream(webDataStream);
+						// Convert the vector to a standard Bitmap (rasterize)
+						// You can specify width/height here if needed
+						// svgDocument.Width = 48;
+						// svgDocument.Height = 48;
+						image = svgDocument.Draw();
 						gotImage = true;
-					} catch (Exception ex) {
-						statusTx.Text = ex.Message + " " + imageUrl;
-					}
+					} else {
+						System.IO.Stream webDataStream = resStream;
+						try {
+							image = System.Drawing.Image.FromStream(webDataStream);
+							gotImage = true;
+						} catch (Exception ex) {
+							statusTx.Text = ex.Message + " " + imageUrl;
+						}
 
-					response.Close();
+						response.Close();
+					}
 				}
 			} catch (Exception ex) {
 				statusTx.Text = ex.Message + " " + imageUrl;
@@ -835,6 +966,7 @@ namespace UrlCleaner {
 			return gotImage;
 		}
 
+		/*
 		/// <summary>
 		/// Extract "Shortcut Icon" from web document.
 		/// </summary>
@@ -873,6 +1005,7 @@ namespace UrlCleaner {
 			image = null;
 			return false;
 		}
+		*/
 		#endregion
 
 		#region ---- URL Verification methods ----
@@ -899,7 +1032,7 @@ namespace UrlCleaner {
 			// this.urlListView.EndUpdate();
 		}
 
-		private void verifySelBtn_Click(object sender, EventArgs e) {
+		private async void verifySelBtn_Click(object sender, EventArgs e) {
 			this.m_abort = false;
 			this.progressBar.Visible = true;
 			this.progressBar.Value = 0;
@@ -908,7 +1041,7 @@ namespace UrlCleaner {
 
 			int cnt = 0;
 			foreach (ListViewItem lvItem in this.urlListView.SelectedItems) {
-				Verify(lvItem);
+				await Verify(lvItem);
 				cnt++;
 				progressBar.Value = (int)(cnt * 100 / urlListView.SelectedItems.Count);
 			}
@@ -997,6 +1130,7 @@ namespace UrlCleaner {
 
 			try {
 				Uri uri = new Uri(urlStr);
+				statusTx.Text = urlStr;
 
 				if (!Uri.CheckSchemeName(uri.Scheme)) {
 					SetUriStatus(lvItem, "Invalid Scheme " + uri.Scheme);
@@ -1028,12 +1162,13 @@ namespace UrlCleaner {
 
 					if (! await LoadWebPageAsync(uri)) {
 						// ResetBrowser(); // Stop browser
-						this.webBrowser.Stop();
+						// webBrowser.Stop();
 						m_docDone = false;
 						m_ignorePageDone = false;
 						SetUriStatus(lvItem, "Timed Out");
 						m_badCnt++;
 					} else {
+						// SetUriStatus(lvItem, GoodBrowserStatusStr);
 						return true;	// Successful load
 					}
 				}
@@ -1062,9 +1197,62 @@ namespace UrlCleaner {
 		#endregion
 
 		#region ---- WEB/URL resource methods ----
+		private async void WebView_NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e) {
+			System.Diagnostics.Debug.WriteLine("webView2 Complete " + e.IsSuccess + " code=" + e.HttpStatusCode + " status=" + e.WebErrorStatus);
+			// webBrowser.NavigationCompleted -= WebView_NavigationCompleted;
+
+			if (m_docDone)
+				return;     // Already handled page load, ignore duplicate events.
+
+			DocContent docContent = null;
+			if (e.IsSuccess && (docContent = await ExtractPageData()).IsSuccess) {
+				SetUriStatus(m_activeItem, GoodBrowserStatusStr);
+				if (docContent.hasImages()) {
+					m_docDone = true;
+					SetUriDetails(m_activeItem, docContent, m_goodPageCnt, m_blankPageCnt, m_stopWatch.Elapsed);
+					await SuspendWebView();    // Stop page execution.
+				}
+			 
+			} else if (docContent != null) {
+				// e.WebErrorStatus provides details (e.g., HostNameNotFound, ConnectionAborted)
+				SetUriStatus(m_activeItem, "Failed to parse " + docContent.Error);
+				m_docDone = true;
+			} else {
+				// e.WebErrorStatus provides details (e.g., HostNameNotFound, ConnectionAborted)
+				// SetUriStatus(m_activeItem, "Failed to load " + e.WebErrorStatus);
+			}
+			// m_docDone = true;
+		}
+
+
+		private async Task SuspendWebView() {
+			if (webBrowser.CoreWebView2 != null ) {
+				try {
+					StopAllMedia();
+					bool success = await webBrowser.CoreWebView2.TrySuspendAsync();
+				} catch (InvalidOperationException ex) {
+					// Already suspended or in a state where suspension isn't allowed
+					System.Diagnostics.Debug.Write("Browser suspend failed " + ex.Message);
+					webBrowser.CoreWebView2.Stop();
+				}
+			}
+		}
+
+		public async void StopAllMedia() {
+			// This script finds every media element and pauses it
+			string script = @"
+				var media = document.querySelectorAll('video, audio');
+				for (var i = 0; i < media.length; i++) {
+					media[i].pause();
+				}
+			";
+			await webBrowser.CoreWebView2.ExecuteScriptAsync(script);
+		}
+
 		/// <summary>
 		/// 
 		/// </summary>
+		/* yy
 		void webBrowser_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e) {
 			// System.Diagnostics.Debug.WriteLine("Complete status: " + webBrowser.StatusText + " " + e.Url.OriginalString);
 
@@ -1086,7 +1274,7 @@ namespace UrlCleaner {
 
 			this.statusTx.Text = loadStatus;
 
-			if (m_activeItem != null /* && m_activeItem.SubItems[colnStatus].Text == webBrowser.Url.ToString() */) {
+			if (m_activeItem != null ) {
 #if false
                 string urlStr = m_activeItem.SubItems[colnUrl].Text;
                 if (urlStr != webBrowser.Url.OriginalString && m_goodPageCnt == 1)
@@ -1123,6 +1311,7 @@ namespace UrlCleaner {
 			m_docDone = !webBrowser.IsBusy;
 			m_logList.Add(string.Format("{0} {1}/{2} {3}", m_docDone.ToString(), m_goodPageCnt, m_blankPageCnt, e.Url.ToString()));
 		}
+		*/
 
 		static string RemoveHtmlEscapeCodes(string rawString) {
 			// ToDo - add additional escape sequences.
@@ -1140,21 +1329,34 @@ namespace UrlCleaner {
 		}
 
 		bool browserInit = false;
-		private void ResetBrowser() {
+		private async Task ResetBrowser() {
 			// webBrowser.Url = null;
-			webBrowser.Stop();
+			if (webBrowser != null) {
+				// StopAllMedia();
+				webBrowser.Stop();
+				webBrowser.Dispose();
+			}
 
 			this.mainSplit.Panel2.Controls.Remove(webBrowser);
-			webBrowser = new WebBrowser();
+			webBrowser = new Microsoft.Web.WebView2.WinForms.WebView2();
 			this.mainSplit.Panel2.Controls.Add(webBrowser);
 			webBrowser.Dock = DockStyle.Fill;
 
 			//    if (!browserInit)
 			{
 				browserInit = true;
-				webBrowser.DocumentCompleted += new WebBrowserDocumentCompletedEventHandler(webBrowser_DocumentCompleted);
+				//yy webBrowser.DocumentCompleted += new WebBrowserDocumentCompletedEventHandler(webBrowser_DocumentCompleted);
 
-				webBrowser.ScriptErrorsSuppressed = true;
+				//yy webBrowser.ScriptErrorsSuppressed = true;
+
+				// 1. Ensure the underlying browser engine is ready
+				await webBrowser.EnsureCoreWebView2Async(null);
+
+				webBrowser.CoreWebView2.IsMuted = true;
+
+				// 2. Subscribe to the event that fires when loading is finished
+				webBrowser.NavigationCompleted -= WebView_NavigationCompleted;
+				webBrowser.NavigationCompleted += WebView_NavigationCompleted;
 
 				// Subscribe to Event(s) with the WindowsInterop Class
 				WindowsInterop.SecurityAlertDialogWillBeShown +=
@@ -1189,9 +1391,10 @@ namespace UrlCleaner {
 
 			m_docDone = false;
 			m_ignorePageDone = false;
-			ResetBrowser();
+			await ResetBrowser();
 			overlay.Visible = false;
-			webBrowser.Url = uri;
+			//yy webBrowser.Url = uri;
+			webBrowser.CoreWebView2.Navigate(uri.ToString());
 			DateTime startAt = DateTime.Now;
 			TimeSpan maxWait = TimeSpan.FromSeconds(30);    // TODO - use timeout user provides in UI
 
@@ -1201,9 +1404,89 @@ namespace UrlCleaner {
 				// Yield execution for 100ms, allowing the UI to remain responsive
 				await Task.Delay(100);
 			}
-			
+		
 			return m_docDone;
 		}
+
+
+		public async Task<DocContent> ExtractPageData() {
+			// 1. Safety check: Ensure WebView is initialized and a page is loaded
+			if (webBrowser?.CoreWebView2 == null)
+				return DocContent.error(new ArgumentNullException("Browser not initialized"));
+
+			// 2. JavaScript to find all <a> and <img> tags
+			// We return an object containing two arrays
+			string script = @"
+			(function() {
+				// Get all anchor tags and map to their href strings
+				const links = Array.from(document.querySelectorAll('a[href]')).map(a => a.href);
+    
+				// Get all img tags and map to an object containing all their attributes
+				const images = Array.from(document.querySelectorAll('img')).map(img => ({
+					Src: img.src,
+					Alt: img.alt || '',
+					Title: img.title || '',
+					Width: (img.naturalWidth || 0).toString(),
+					Height: (img.naturalHeight || 0).toString()
+				}));
+
+				return {
+					Links: links,
+					Images: images
+				};
+			})();";
+
+			try {
+				// 3. Execute the script 
+				// This returns a JSON string representing the JS object
+				string cleanJson = await webBrowser.CoreWebView2.ExecuteScriptAsync(script);
+
+				// 4. Double Deserialization Step
+				// First pass: Decodes the string returned by WebView2 (removes escape characters)
+				// string cleanJson = JsonSerializer.Deserialize<string>(rawJsonResponse);
+				
+				// Second pass: Maps the clean JSON to our C# PageContent class
+				PageContent result = JsonSerializer.Deserialize<PageContent>(cleanJson);
+
+				PageContent pageContent = result ?? new PageContent();
+				return new DocContent(pageContent);
+			} catch (Exception ex) {
+				Console.WriteLine($"Extraction failed: {ex.Message}");
+				return DocContent.error(ex);
+			}
+		}
+
+		// Simple class to hold the extracted data
+		public class ImageDetails {
+			public string Src { get; set; }
+			public string Alt { get; set; }
+			public string Title { get; set; }
+			public string Width { get; set; }
+			public string Height { get; set; }
+		}
+		public class PageContent {
+			public List<string> Links { get; set; }
+			public List<ImageDetails> Images { get; set; }
+		}
+		public class DocContent {
+			public PageContent Content { get; }
+			public Exception Error { get; }
+			public bool IsSuccess => Error == null;
+			public bool hasImages() => Content != null && Content.Images != null && Content.Images.Count > 0;
+			public bool hasLinks() => Content != null && Content.Links != null && Content.Links.Count > 0;
+			public DocContent(PageContent content) {
+				Content = content;
+				Error = null;
+			}
+			public DocContent(Exception ex) {
+				Content = null;
+				Error = ex;
+			}
+			public static DocContent error(Exception ex) {
+				return new DocContent(ex);
+			}
+		}
+
 		#endregion
 
 		#region ---- Main Button click methods ----
@@ -1296,11 +1579,11 @@ namespace UrlCleaner {
 			}
 		}
 
-		private void verifyLoadToolStripMenuItem_Click(object sender, EventArgs e) {
+		private async void verifyLoadToolStripMenuItem_Click(object sender, EventArgs e) {
 			if (m_hoverItem != null && urlListView.SelectedItems.Count != 0) {
 				// Verify(m_hoverItem);
 				foreach (ListViewItem lvItem in urlListView.SelectedItems) {
-					Verify(lvItem);
+					await Verify(lvItem);
 				}
 				m_hoverItem = null;
 			}

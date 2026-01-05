@@ -70,9 +70,19 @@ namespace UrlCleaner {
 					if (defaultValue == null)
 						continue;
 
-					// Go to the key that specifies the default icon associates with this file type.
 					string defaultIcon = defaultValue.ToString() + "\\DefaultIcon";
+					RegistryKey rkOpenWith = rkFileType.OpenSubKey("OpenWithProgIds");
+					if (rkOpenWith != null) {
+						string[] openWithProgIds = rkOpenWith.GetValueNames();
+						// string[] openWithProgIds = rkOpenWith.GetSubKeyNames();
+						if (openWithProgIds != null && openWithProgIds.Length > 0) {
+							defaultIcon = openWithProgIds[0] + "\\DefaultIcon";
+						}
+					}
+
+					// Go to the key that specifies the default icon associates with this file type.
 					RegistryKey rkFileIcon = rkRoot.OpenSubKey(defaultIcon);
+				 
 					if (rkFileIcon != null) {
 						// Get the file contains the icon and the index of the icon in that file.
 						object value = rkFileIcon.GetValue("");

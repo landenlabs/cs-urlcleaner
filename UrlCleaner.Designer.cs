@@ -91,8 +91,8 @@
             this.colBlankPages = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.colDuration = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.overlay = new System.Windows.Forms.Panel();
-            this.webBrowser = new System.Windows.Forms.WebBrowser();
-            this.panel = new System.Windows.Forms.Panel();
+            this.webBrowser = new Microsoft.Web.WebView2.WinForms.WebView2();
+			this.panel = new System.Windows.Forms.Panel();
             this.verifyAbortGrp = new System.Windows.Forms.GroupBox();
             this.bannerRight = new System.Windows.Forms.Panel();
             this.delMovGrp = new System.Windows.Forms.GroupBox();
@@ -637,7 +637,8 @@
             this.urlListView.ColumnClick += new System.Windows.Forms.ColumnClickEventHandler(this.ColumnSort_Click);
             this.urlListView.ItemChecked += new System.Windows.Forms.ItemCheckedEventHandler(this.urlListView_ItemChecked);
             this.urlListView.ItemMouseHover += new System.Windows.Forms.ListViewItemMouseHoverEventHandler(this.urlListView_ItemMouseHover);
-            this.urlListView.DoubleClick += new System.EventHandler(this.urlListView_SelectedIndexChanged);
+			this.urlListView.ItemSelectionChanged += new System.Windows.Forms.ListViewItemSelectionChangedEventHandler(this.urlListView_ItemSelectionChanged);
+			this.urlListView.DoubleClick += new System.EventHandler(this.urlListView_SelectedIndexChanged);
             this.urlListView.KeyUp += new System.Windows.Forms.KeyEventHandler(this.urlListView_KeyUp);
             this.urlListView.MouseMove += new System.Windows.Forms.MouseEventHandler(this.urlListView_MouseMove);
             // 
@@ -844,7 +845,7 @@
         private System.Windows.Forms.ColumnHeader colURL;
         private System.Windows.Forms.Button verifyAllBtn;
         private System.Windows.Forms.SplitContainer mainSplit;
-        private System.Windows.Forms.WebBrowser webBrowser;
+        private Microsoft.Web.WebView2.WinForms.WebView2 webBrowser;
         private System.Windows.Forms.Button verifySelBtn;
         private System.Windows.Forms.GroupBox verifyAbortGrp;
         private System.Windows.Forms.ColumnHeader colStatus;
