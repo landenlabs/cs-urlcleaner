@@ -18,5 +18,7 @@ bin/
 .obj
 .exe
 packages/
+*.nupkg
+*.dll
 
 
