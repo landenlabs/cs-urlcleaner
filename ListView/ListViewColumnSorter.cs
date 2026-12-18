@@ -111,7 +111,7 @@ namespace UrlCleaner {
 			// 2nd try
 			else if (
 				DateTime.TryParseExact(strX, "G", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dtX) &&
-				DateTime.TryParseExact(strX, "G", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dtY)) {
+				DateTime.TryParseExact(strY, "G", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dtY)) {
 				result = (int)dtX.Subtract(dtY).TotalSeconds;
 			}
 

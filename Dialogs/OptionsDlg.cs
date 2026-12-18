@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.ComponentModel;
 using System.Windows.Forms;
 
 namespace UrlCleaner {
@@ -22,11 +23,13 @@ namespace UrlCleaner {
 			this.Close();
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public FilterUI.CheckedValue[] Include {
 			get { return includeUI.List; }
 			set { includeUI.List = value; }
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public FilterUI.CheckedValue[] Exclude {
 			get { return excludeUI.List; }
 			set { excludeUI.List = value; }

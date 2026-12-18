@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 
 namespace UrlCleaner {
@@ -20,7 +20,7 @@ namespace UrlCleaner {
 		}
 
 		private void webLink_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
-			System.Diagnostics.Process.Start(webLink.Text);
+			ShellOpen.Open(webLink.Text);
 		}
 	}
 }

@@ -1,4 +1,4 @@
-﻿namespace UrlCleaner 
+namespace UrlCleaner 
 {
     partial class UrlDlg
     {
@@ -152,7 +152,7 @@
             // saveFileDialog
             // 
             this.saveFileDialog.FileName = "url-list.html";
-            this.saveFileDialog.Filter = "Html|*.html|Xml|*.xml|Text|*.txt";
+            this.saveFileDialog.Filter = "Html|*.html|Xml|*.xml|Json|*.json|Text|*.txt";
             this.saveFileDialog.Title = "Save URL List to a File";
             // 
             // splitContainer1

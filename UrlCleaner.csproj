@@ -1,70 +1,80 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
     <OutputType>WinExe</OutputType>
-    <IsWebBootstrapper>true</IsWebBootstrapper>
-    <PublishUrl>ftp://landenlabs.com/www/cs-urlcleaner/</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Web</InstallFrom>
-    <UpdateEnabled>true</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <InstallUrl>http://landenlabs.com/cs-urlcleaner/</InstallUrl>
-    <SupportUrl>http://home.comcast.net/~lang.dennis/cs-urlcleaner/urlcleaner.html</SupportUrl>
-    <ErrorReportUrl>http://home.comcast.net/~lang.dennis/</ErrorReportUrl>
-    <ProductName>URL Cleaner - verify url shortcuts</ProductName>
-    <PublisherName>Dennis Lang %28LanDen Labs 2014%29</PublisherName>
-    <CreateWebPageOnPublish>true</CreateWebPageOnPublish>
-    <WebPage>publish.htm</WebPage>
-    <ApplicationRevision>4</ApplicationRevision>
-    <ApplicationVersion>1.6.0.%2a</ApplicationVersion>
-    <UseApplicationTrust>true</UseApplicationTrust>
-    <CreateDesktopShortcut>true</CreateDesktopShortcut>
-    <PublishWizardCompleted>true</PublishWizardCompleted>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
-    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Legacy code base: nullable annotations are not applied yet. -->
+    <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>UrlCleaner</RootNamespace>
+    <AssemblyName>UrlCleaner</AssemblyName>
     <ApplicationIcon>UrlCleaner.ico</ApplicationIcon>
-    <ManifestCertificateThumbprint>04EA5B796ECC5F52FC90285626C6F6710BA28DD1</ManifestCertificateThumbprint>
-    <ManifestKeyFile>UrlCleaner_key.pfx</ManifestKeyFile>
-    <GenerateManifests>true</GenerateManifests>
-    <SignManifests>true</SignManifests>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>UrlCleaner_key.pfx</AssemblyOriginatorKeyFile>
+
+    <Version>1.7.0</Version>
+    <Company>LanDen Labs</Company>
+    <Product>UrlCleaner</Product>
+    <Authors>Dennis Lang</Authors>
+    <Description>Find *.url files, Verify web links, check for easy Deletion.</Description>
+    <Copyright>Copyright © LanDen Labs 2026</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- Keep Application.ProductVersion clean ("1.7.0", not "1.7.0+commit-sha"); it is shown in the title bar. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+    <!-- Designer layouts were created with the .NET Framework default font; keep it so controls don't shift. -->
+    <ApplicationDefaultFont>Microsoft Sans Serif, 8.25pt</ApplicationDefaultFont>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- WebView2Loader.dll is native; embed and self-extract it for single-file publish. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+
+    <!-- Resources.resx references bitmaps/wav files (ResXFileRef) - needs pre-serialized resources on .NET. -->
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
+
+
   <ItemGroup>
-    <Compile Update="FilterUI.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="ListView\OAKListView.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3650.58" />
+    <PackageReference Include="Svg" Version="3.4.7" />
   </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Sounds\bad.wav" />
     <EmbeddedResource Include="Sounds\good.wav" />
-    <Content Include="Images\empty16.png" />
-    <Content Include="UrlCleaner.ico" />
+    <None Include=".github\workflows\*.yml" />
   </ItemGroup>
+
   <ItemGroup>
-    <BootstrapperPackage Include="Microsoft.Net.Client.3.5">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1 Client Profile</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
+
+  <!-- WinForms app: drop the WebView2 WPF assembly (it drags in a conflicting WindowsBase reference). -->
+  <Target Name="RemoveWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

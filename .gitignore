@@ -17,4 +17,19 @@ bin/
 .vs/
 .obj
 .exe
+packages/
+*.nupkg
+*.dll
 
+
+
+# dotnet publish output
+artifacts/
+publish/
+
+# local user settings and signing keys / secrets
+*.user
+*.pfx
+*.pfk
+*.snk
+notes.txt
