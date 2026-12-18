@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
@@ -75,10 +75,13 @@ namespace UrlCleaner {
 				findEventHandler(this, findEventArgs);
 		}
 
-		protected override void OnClosing(CancelEventArgs e) {
-			e.Cancel = true;
-			base.OnClosing(e);
-			this.Visible = false;
+		protected override void OnFormClosing(FormClosingEventArgs e) {
+			// Hide instead of close so search settings are kept (owner disposes it on exit).
+			if (e.CloseReason == CloseReason.UserClosing) {
+				e.Cancel = true;
+				this.Visible = false;
+			}
+			base.OnFormClosing(e);
 		}
 	}
 }

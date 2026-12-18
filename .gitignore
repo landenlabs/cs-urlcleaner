@@ -22,3 +22,7 @@ packages/
 *.dll
 
 
+
+# dotnet publish output
+artifacts/
+publish/

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -17,7 +17,8 @@ namespace UrlCleaner {
 		}
 
 		[CategoryAttribute("General"),
-		DescriptionAttribute("Title")]
+		DescriptionAttribute("Title"),
+		DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
 		public string Title {
 			set { this.title.Text = value; }
 			get { return this.title.Text; }
@@ -30,6 +31,7 @@ namespace UrlCleaner {
 			public string value;
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public CheckedValue[] List {
 			set {
 				this.listView.Items.Clear();
@@ -49,7 +51,8 @@ namespace UrlCleaner {
 
 
 		[CategoryAttribute("General"),
-		DescriptionAttribute("ListView")]
+		DescriptionAttribute("ListView"),
+		DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public ListView View {
 			get { return this.listView; }
 			set { this.listView = value; }
@@ -119,9 +122,11 @@ namespace UrlCleaner {
 		}
 
 		private bool ListViewEdit(ListView listView, ListViewItem item) {
+			if (item == null)
+				return false;
 			Control c = listView;
 
-			FieldBox fieldBox = new FieldBox();
+			using FieldBox fieldBox = new FieldBox();
 			fieldBox.FieldText = item.Text;
 			fieldBox.Location = c.PointToScreen(item.Bounds.Location);
 			fieldBox.Show();

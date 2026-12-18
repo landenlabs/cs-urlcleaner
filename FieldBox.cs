@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Forms;
 
 namespace UrlCleaner {
@@ -13,6 +14,7 @@ namespace UrlCleaner {
 			InitializeComponent();
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public string FieldText {
 			get { return this.textBox.Text; }
 			set { this.textBox.Text = value; }

@@ -1,216 +1,191 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
-using System.IO;
-using System.Windows.Forms;
+﻿namespace UrlCleaner;
 
-namespace UrlCleaner {
+/// <summary>
+/// Manage icons stored in a pair of (small, large) image lists which share the same indices.
+/// Must be used from the UI thread (ImageList is not thread safe).
+///
+/// Author: Dennis Lang - 2011
+/// https://landenlabs.com/
+/// </summary>
+sealed class ExtractIcon {
+	private readonly ImageList smallImages;
+	private readonly ImageList largeImages;
+	private readonly int baseCount;
+
+	// Cache: extension / file path / url -> image index.
+	private readonly Dictionary<string, int> extIcons = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, int> keyIcons = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<int, int> folderImageIndex = [];
+
+	public ExtractIcon(ImageList smallImages, ImageList largeImages) {
+		this.smallImages = smallImages;
+		this.largeImages = largeImages;
+		baseCount = smallImages.Images.Count;
+
+		// Force native handle creation so ImageList copies added images into the native list
+		// instead of holding on to our (disposable) originals.
+		_ = smallImages.Handle;
+		_ = largeImages.Handle;
+	}
+
 	/// <summary>
-	/// Class to manage icons.
-	/// 
-	/// Author: Dennis Lang - 2011
-	/// https://landenlabs.com/
+	/// Drop all icons added since construction so repeated scans don't grow the lists forever.
 	/// </summary>
-	class ExtractIcon {
-		public ExtractIcon() {
-			// Populate file type and icon table.
-			iconsInfo = RegisteredFileType.GetFileTypeAndIcon();
-		}
+	public void Reset() {
+		ImageList.ImageCollection small = smallImages.Images;
+		ImageList.ImageCollection large = largeImages.Images;
+		for (int idx = small.Count - 1; idx >= baseCount; idx--)
+			small.RemoveAt(idx);
+		for (int idx = large.Count - 1; idx >= baseCount; idx--)
+			large.RemoveAt(idx);
+		extIcons.Clear();
+		keyIcons.Clear();
+		folderImageIndex.Clear();
+	}
 
-		// Registered file type table.
-		Hashtable iconsInfo;
+	/// <summary>True if an icon for key (file path or url) is already loaded.</summary>
+	public bool TryGetCached(string key, out int iconIndex) => keyIcons.TryGetValue(key, out iconIndex);
 
+	/// <summary>
+	/// Get small and large icon associated with file extension or folder
+	/// </summary>
+	/// <param name="name">File name or path</param>
+	/// <param name="folderIcon">true=get Folder or link icon</param>
+	/// <returns>Image index</returns>
+	public int GetIcon(string name, bool folderIcon) {
+		string ext = Path.GetExtension(name).ToLowerInvariant();
 
-		// Cache of icon extension's  image index.
-		Dictionary<string, int> extIcons = new Dictionary<string, int>();
-
-		/// <summary>
-		/// Get small and large icon associated with file extension or folder
-		/// </summary>
-		/// <param name="name"></param>
-		/// <param name="folderIcon">true=get Folder or link icon</param>
-		/// <param name="smallIcons"></param>
-		/// <param name="largeIcons"></param>
-		/// <returns></returns>
-		public int GetIcon(string name, bool folderIcon, ImageList smallIcons, ImageList largeIcons) {
-			int iconIndex;
-			string ext = Path.GetExtension(name).ToLower();
-
-			if (ext.Length > 0) {
-				if (ext == ".ico" || ext == ".png") {
-					try {
-						Image image;
-						// Extra code to prevent handle leak and close file after making icon. 
-						using (Stream stream = File.OpenRead(name)) {
-							using (Image tempImage = Image.FromStream(stream)) {
-								// Create a brand new copy of the pixels in memory
-								image = new Bitmap(tempImage);
-							}
-							// Once we exit the 'using' blocks, the file handle is closed
-						}
-						return AddImage(image, smallIcons, largeIcons);
-					} catch { }
-				}
-
-				// Check if icon already loaded. Don't cache exe or lnk 
-				if (!folderIcon && ext != ".exe" && ext != ".lnk"
-					&& this.extIcons.TryGetValue(ext, out iconIndex))
-					return iconIndex;
-
-				// Get registered file icon
-				iconIndex = GetRegIcon(ext, smallIcons, largeIcons);
-				if (iconIndex != -1)
-					return iconIndex;
+		if (ext.Length > 0) {
+			if (ext is ".ico" or ".png") {
+				if (keyIcons.TryGetValue(name, out int cached))
+					return cached;
+				try {
+					// Load a copy so the file handle is closed immediately.
+					using Stream stream = File.OpenRead(name);
+					using Image tempImage = Image.FromStream(stream);
+					return AddImage(new Bitmap(tempImage), name);
+				} catch { }
 			}
 
-			// Get shell file icon
-			return GetShellIcon(name, folderIcon, smallIcons, largeIcons);
-		}
-
-
-		/// <summary>
-		///  Get registered icons.
-		/// </summary>
-		/// <param name="ext"></param>
-		/// <param name="smallIcons"></param>
-		/// <param name="largeIcons"></param>
-		/// <returns></returns>
-		public int GetRegIcon(string ext, ImageList smallIcons, ImageList largeIcons) {
-			try {
-				if (this.iconsInfo.Contains(ext)) {
-					string fileAndParam = (this.iconsInfo[ext]).ToString();
-
-					if (String.IsNullOrEmpty(fileAndParam))
-						return -1;
-
-					int iconIdx = RegisteredFileType.ExtractIconFromFile(fileAndParam, smallIcons, largeIcons);
-					if (iconIdx != -1 && ext != ".exe" && ext != ".lnk")
-						this.extIcons.Add(ext, iconIdx);
-
-					return iconIdx;
-				} else {
-					/*
-					if (ext == ".html") {
-						if (iconsInfo.Contains(".URL")) {
-							iconsInfo.Add(".html", iconsInfo[".URL"]);
-							return GetRegIcon(ext, smallIcons, largeIcons);
-						}
-					} 
-
-					Debug.WriteLine("Missing reg extension=" + ext);
-					foreach (string key in iconsInfo.Keys) {
-						Debug.WriteLine(key);
-					}
-					*/
-				}
-
-			} catch (Exception ex) {
-				Debug.WriteLine("Failed to get icon for extension=" + ext + " exception=" + ex.Message);
-			}
-
-			return -1;
-		}
-
-
-		/// <summary>
-		/// Gets the Shell Icon for the given file...
-		/// </summary>
-		/// <param name="name">Path to file.</param>
-		/// <param name="linkOverlay">Link Overlay</param>
-		/// <returns>Icon</returns>
-		public int GetShellIcon(string name, bool folderIcon, ImageList smallImages, ImageList largeImages) {
-			int iconIndex;
-			string ext = Path.GetExtension(name);
-
-			// Check if icon already loaded. Don't cache exe or lnk 
-			if (!folderIcon && ext != ".exe" && ext != ".lnk"
-				&& this.extIcons.TryGetValue(ext, out iconIndex))
+			// Check if icon already loaded. Don't cache exe or lnk
+			if (!folderIcon && ext != ".exe" && ext != ".lnk" && extIcons.TryGetValue(ext, out int iconIndex))
 				return iconIndex;
 
-			// Icon ico1 = Icon.ExtractAssociatedIcon(name);
+			// Get registered file icon
+			iconIndex = GetRegIcon(ext);
+			if (iconIndex != -1)
+				return iconIndex;
+		}
 
-			Shell32.SHFILEINFO shfi = new Shell32.SHFILEINFO();
-			uint flags = Shell32.SHGFI_ICON | Shell32.SHGFI_USEFILEATTRIBUTES;
-			uint dwAttr = Shell32.FILE_ATTRIBUTE_NORMAL;
+		// Get shell file icon
+		return GetShellIcon(name, folderIcon);
+	}
 
-			if (folderIcon) {
-				flags = Shell32.SHGFI_ICON | Shell32.SHGFI_OPENICON;
-				// flags += Shell32.SHGFI_LINKOVERLAY;
-				// dwAttr = Shell32.FILE_ATTRIBUTE_DIRECTORY;
-				dwAttr = 0;
-			}
-			if (ext == ".lnk")
-				flags += Shell32.SHGFI_LINKOVERLAY;
+	/// <summary>
+	///  Get registered icons.
+	/// </summary>
+	private int GetRegIcon(string ext) {
+		string fileAndParam = RegisteredFileType.GetIconLocation(ext);
+		if (string.IsNullOrEmpty(fileAndParam))
+			return -1;
 
-			Shell32.SHGetFileInfo(name,
-				dwAttr,
-				ref shfi,
-				(uint)System.Runtime.InteropServices.Marshal.SizeOf(shfi),
-				flags + Shell32.SHGFI_SMALLICON);
+		if (!RegisteredFileType.ExtractIconFromFile(fileAndParam, out Bitmap large, out Bitmap small))
+			return -1;
 
-			// Check if we already have folder icon.
-			int iconKey = 0;
-			if (folderIcon) {
-				iconKey = shfi.iIcon;
-				if (folderImageIndex.TryGetValue(iconKey, out iconIndex))
-					return iconIndex;
-			}
+		int iconIdx = AddPair(small, large);
+		if (ext != ".exe" && ext != ".lnk")
+			extIcons[ext] = iconIdx;
+		return iconIdx;
+	}
 
-			// Clone  returned icon, Destroy original Icon
-			Icon smallIcon = (System.Drawing.Icon)System.Drawing.Icon.FromHandle(shfi.hIcon).Clone();
+	/// <summary>
+	/// Gets the Shell Icon for the given file.
+	/// </summary>
+	private int GetShellIcon(string name, bool folderIcon) {
+		string ext = Path.GetExtension(name);
+
+		// Check if icon already loaded. Don't cache exe or lnk
+		if (!folderIcon && ext != ".exe" && ext != ".lnk" && extIcons.TryGetValue(ext, out int iconIndex))
+			return iconIndex;
+
+		uint flags = Shell32.SHGFI_ICON | Shell32.SHGFI_USEFILEATTRIBUTES;
+		uint dwAttr = Shell32.FILE_ATTRIBUTE_NORMAL;
+
+		if (folderIcon) {
+			flags = Shell32.SHGFI_ICON | Shell32.SHGFI_OPENICON;
+			dwAttr = 0;
+		}
+		if (ext == ".lnk")
+			flags |= Shell32.SHGFI_LINKOVERLAY;
+
+		var shfi = new Shell32.SHFILEINFO();
+		uint size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(shfi);
+		Shell32.SHGetFileInfo(name, dwAttr, ref shfi, size, flags | Shell32.SHGFI_SMALLICON);
+		if (shfi.hIcon == IntPtr.Zero)
+			return -1;
+
+		// Check if we already have folder icon.
+		int iconKey = shfi.iIcon;
+		if (folderIcon && folderImageIndex.TryGetValue(iconKey, out iconIndex)) {
 			User32.DestroyIcon(shfi.hIcon);
-
-			Shell32.SHGetFileInfo(name,
-				dwAttr,
-				ref shfi,
-				(uint)System.Runtime.InteropServices.Marshal.SizeOf(shfi),
-				flags + Shell32.SHGFI_LARGEICON);
-
-			// Clone  returned icon, Destroy original Icon
-			Icon largeIcon = (System.Drawing.Icon)System.Drawing.Icon.FromHandle(shfi.hIcon).Clone();
-			User32.DestroyIcon(shfi.hIcon);
-
-			// Add new image to lists
-			iconIndex = smallImages.Images.Count;
-			smallImages.Images.Add(smallIcon);
-			largeImages.Images.Add(largeIcon);
-
-			// Update image index database
-			if (!folderIcon && ext != ".exe" && ext != ".lnk")
-				this.extIcons.Add(ext, iconIndex);
-			else if (folderIcon)
-				folderImageIndex.Add(iconKey, iconIndex);
-
 			return iconIndex;
 		}
 
-		/// <summary>
-		/// Add image to small and large image list. Remove duplicates. Return image index position.
-		/// </summary>
-		/// <param name="new Image to add"></param>
-		/// <param name="small Image list"></param>
-		/// <param name="large Image list"></param>
-		/// <returns></returns>
-		public int AddImage(Image newImage, ImageList smallImages, ImageList largeImages) {
-			int imageIdx = largeImages.Images.Count;
-			largeImages.Images.Add(newImage);   // Add image so it gets resized before we compare it.
+		Bitmap smallImage = ToBitmapAndDestroy(shfi.hIcon);
 
-			// Check for duplicate image.
-			for (int idx = 0; idx != imageIdx; idx++) {
-				if (largeImages.Images[idx] == largeImages.Images[imageIdx]) {
-					// Duplicate - remove added image.
-					largeImages.Images.RemoveAt(imageIdx);
-					return idx;
-				}
-			}
+		shfi = new Shell32.SHFILEINFO();
+		Shell32.SHGetFileInfo(name, dwAttr, ref shfi, size, flags | Shell32.SHGFI_LARGEICON);
+		Bitmap largeImage = shfi.hIcon != IntPtr.Zero ? ToBitmapAndDestroy(shfi.hIcon) : new Bitmap(smallImage);
 
-			// Need to add new image.
-			smallImages.Images.Add(newImage);
-			return imageIdx;
+		iconIndex = AddPair(smallImage, largeImage);
+
+		// Update image index database
+		if (folderIcon)
+			folderImageIndex[iconKey] = iconIndex;
+		else if (ext != ".exe" && ext != ".lnk")
+			extIcons[ext] = iconIndex;
+
+		return iconIndex;
+	}
+
+	private static Bitmap ToBitmapAndDestroy(IntPtr hIcon) {
+		try {
+			using Icon icon = Icon.FromHandle(hIcon);
+			return icon.ToBitmap();
+		} finally {
+			User32.DestroyIcon(hIcon);
 		}
+	}
 
-		Dictionary<int, int> folderImageIndex = new Dictionary<int, int>();
+	/// <summary>
+	/// Add image to small and large image list and return its index.
+	/// Takes ownership of (disposes) newImage. When key is provided the index is cached so the
+	/// same file/url is only added once (the old pixel "duplicate" check compared two freshly
+	/// created Bitmap objects by reference - it never matched and leaked a Bitmap per compare).
+	/// </summary>
+	public int AddImage(Image newImage, string key = null) {
+		if (key != null && keyIcons.TryGetValue(key, out int cached)) {
+			newImage.Dispose();
+			return cached;
+		}
+		int imageIdx;
+		using (newImage) {
+			imageIdx = largeImages.Images.Count;
+			largeImages.Images.Add(newImage);
+			smallImages.Images.Add(newImage);
+		}
+		if (key != null)
+			keyIcons[key] = imageIdx;
+		return imageIdx;
+	}
+
+	private int AddPair(Bitmap small, Bitmap large) {
+		int imageIdx = largeImages.Images.Count;
+		using (small)
+		using (large) {
+			largeImages.Images.Add(large);
+			smallImages.Images.Add(small);
+		}
+		return imageIdx;
 	}
 }

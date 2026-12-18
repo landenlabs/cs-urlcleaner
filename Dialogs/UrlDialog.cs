@@ -1,9 +1,9 @@
-﻿using System;
+using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Runtime.Serialization;
-using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.Json;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 
@@ -26,6 +26,7 @@ namespace UrlCleaner {
 		}
 
 		const int sColUrl = 2;
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public List<string> UrlList {
 			set {
 				this.urlListView.Items.Clear();
@@ -81,9 +82,15 @@ namespace UrlCleaner {
 
 		private void openViewer(string url) {
 			try {
+				if (File.Exists(url)) {
+					ShellOpen.Open(url);
+					return;
+				}
 				int httpIdx = url.IndexOf("http");
+				if (httpIdx < 0)
+					return;
 				Uri uri = new Uri(url.Substring(httpIdx));
-				System.Diagnostics.Process.Start(uri.ToString());
+				ShellOpen.Open(uri.ToString());
 			} catch { }
 		}
 
@@ -102,7 +109,7 @@ namespace UrlCleaner {
 
 				try {
 
-					Stream saveToStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+					using Stream saveToStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
 
 					switch (ext) {
 						case ".xml":
@@ -113,16 +120,19 @@ namespace UrlCleaner {
 						case ".htm":
 							using (StreamWriter saveToText = new StreamWriter(saveToStream)) {
 								saveToText.WriteLine(String.Format("<html><body><h1>AmaZonk Url List {0}</h1><p>", dateStr));
-								foreach (String str in listString)
-									saveToText.WriteLine(String.Format("<li><a href='{0}'>{0}</a>", str));
+								foreach (String str in listString) {
+									string html = System.Net.WebUtility.HtmlEncode(str);
+									saveToText.WriteLine($"<li><a href='{html}'>{html}</a>");
+								}
 								saveToText.WriteLine("</body></html>");
 							}
 							openViewer(filePath);
 							break;
 						case ".bin":
 						case ".dat":
-							IFormatter formatter = new BinaryFormatter();
-							formatter.Serialize(saveToStream, listString);
+						case ".json":
+							// BinaryFormatter was removed from .NET - write JSON instead.
+							JsonSerializer.Serialize(saveToStream, listString, new JsonSerializerOptions { WriteIndented = true });
 							break;
 						case ".txt":
 						default:
@@ -135,7 +145,6 @@ namespace UrlCleaner {
 					}
 
 
-					saveToStream.Close();
 				} catch (Exception ex) {
 					MessageBox.Show(ex.Message);
 				}
