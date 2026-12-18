@@ -37,11 +37,6 @@
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- Old GDI+ P/Invoke experiments, never part of the build. -->
-    <Compile Remove="ImageUtil\hide\**" />
-    <None Remove="ImageUtil\hide\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3650.58" />
